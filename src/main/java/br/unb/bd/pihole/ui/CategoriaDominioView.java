@@ -31,6 +31,11 @@ public class CategoriaDominioView extends CadastroView<CategoriaDominio> {
     }
 
     @Override
+    protected List<CategoriaDominio> pesquisar(String termo) {
+        return dao.pesquisar(termo);
+    }
+
+    @Override
     protected void preencherFormulario(CategoriaDominio c) {
         campoNome.setText(c.nome());
         comboRisco.setValue(c.nivelRisco());

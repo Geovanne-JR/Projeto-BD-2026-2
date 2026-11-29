@@ -18,7 +18,25 @@ public interface DAO<T, K> {
 
     List<T> listarTodos();
 
+    /**
+     * Pesquisa no banco: devolve só os registros em que algum dos campos de
+     * texto contém o termo, sem diferenciar maiúsculas de minúsculas (ILIKE).
+     */
+    List<T> pesquisar(String termo);
+
     void atualizar(T obj);
 
     void excluir(K id);
+
+    /**
+     * Monta o padrão do ILIKE para "contém o termo": %termo%. Os caracteres
+     * especiais do LIKE (% e _) digitados pelo usuário são tratados como texto.
+     */
+    static String padraoContem(String termo) {
+        String escapado = termo.trim()
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+        return "%" + escapado + "%";
+    }
 }

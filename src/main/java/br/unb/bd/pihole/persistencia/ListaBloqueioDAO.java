@@ -73,6 +73,27 @@ public class ListaBloqueioDAO implements DAO<ListaBloqueio, Integer> {
         }
     }
 
+    /** Pesquisa pelo termo em: nome e URL de origem. */
+    @Override
+    public List<ListaBloqueio> pesquisar(String termo) {
+        String sql = SELECT
+                + "WHERE concat_ws(' ', nome_lista, url_origem) ILIKE ? "
+                + "ORDER BY nome_lista";
+        try (Connection c = ConexaoBD.getConexao();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, DAO.padraoContem(termo));
+            try (ResultSet rs = ps.executeQuery()) {
+                List<ListaBloqueio> lista = new ArrayList<>();
+                while (rs.next()) {
+                    lista.add(mapear(rs));
+                }
+                return lista;
+            }
+        } catch (SQLException e) {
+            throw PersistenciaException.de(e);
+        }
+    }
+
     @Override
     public void atualizar(ListaBloqueio l) {
         String sql = "UPDATE lista_bloqueio SET nome_lista = ?, ativa = ?, url_origem = ?, "

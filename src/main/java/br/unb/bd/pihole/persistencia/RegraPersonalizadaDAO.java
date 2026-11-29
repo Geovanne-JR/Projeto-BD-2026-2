@@ -73,6 +73,27 @@ public class RegraPersonalizadaDAO implements DAO<RegraPersonalizada, Integer> {
         }
     }
 
+    /** Pesquisa pelo termo em: dispositivo, domínio, ação e motivo. */
+    @Override
+    public List<RegraPersonalizada> pesquisar(String termo) {
+        String sql = SELECT
+                + "WHERE concat_ws(' ', d.nome_dispositivo, dm.nome_dominio, r.tipo_acao, r.motivo) ILIKE ? "
+                + "ORDER BY d.nome_dispositivo, dm.nome_dominio";
+        try (Connection c = ConexaoBD.getConexao();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, DAO.padraoContem(termo));
+            try (ResultSet rs = ps.executeQuery()) {
+                List<RegraPersonalizada> lista = new ArrayList<>();
+                while (rs.next()) {
+                    lista.add(mapear(rs));
+                }
+                return lista;
+            }
+        } catch (SQLException e) {
+            throw PersistenciaException.de(e);
+        }
+    }
+
     @Override
     public void atualizar(RegraPersonalizada r) {
         String sql = "UPDATE regra_personalizada SET iddominio = ?, iddispositivo = ?::macaddr, "

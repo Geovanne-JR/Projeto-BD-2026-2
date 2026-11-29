@@ -75,6 +75,27 @@ public class DispositivoDAO implements DAO<Dispositivo, String> {
         }
     }
 
+    /** Pesquisa pelo termo em: nome, MAC, tipo, IP, dono e rede. */
+    @Override
+    public List<Dispositivo> pesquisar(String termo) {
+        String sql = SELECT
+                + "WHERE concat_ws(' ', d.nome_dispositivo, d.mac_address::text, d.tipo_dispositivo, host(d.ip_aparelho), u.nome, r.nome_ssid) ILIKE ? "
+                + "ORDER BY d.nome_dispositivo";
+        try (Connection c = ConexaoBD.getConexao();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, DAO.padraoContem(termo));
+            try (ResultSet rs = ps.executeQuery()) {
+                List<Dispositivo> lista = new ArrayList<>();
+                while (rs.next()) {
+                    lista.add(mapear(rs));
+                }
+                return lista;
+            }
+        } catch (SQLException e) {
+            throw PersistenciaException.de(e);
+        }
+    }
+
     /** Atualiza tudo, menos o MAC (é a chave e identifica a linha). */
     @Override
     public void atualizar(Dispositivo d) {

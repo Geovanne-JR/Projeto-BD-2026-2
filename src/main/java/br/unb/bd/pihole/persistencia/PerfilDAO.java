@@ -59,6 +59,27 @@ public class PerfilDAO implements DAO<Perfil, Integer> {
         }
     }
 
+    /** Pesquisa pelo termo em: nome e descrição. */
+    @Override
+    public List<Perfil> pesquisar(String termo) {
+        String sql = "SELECT id_perfil, nomeperfil, descricao FROM perfis "
+                + "WHERE concat_ws(' ', nomeperfil, descricao) ILIKE ? "
+                + "ORDER BY nomeperfil";
+        try (Connection c = ConexaoBD.getConexao();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, DAO.padraoContem(termo));
+            try (ResultSet rs = ps.executeQuery()) {
+                List<Perfil> lista = new ArrayList<>();
+                while (rs.next()) {
+                    lista.add(mapear(rs));
+                }
+                return lista;
+            }
+        } catch (SQLException e) {
+            throw PersistenciaException.de(e);
+        }
+    }
+
     @Override
     public void atualizar(Perfil p) {
         String sql = "UPDATE perfis SET nomeperfil = ?, descricao = ? WHERE id_perfil = ?";

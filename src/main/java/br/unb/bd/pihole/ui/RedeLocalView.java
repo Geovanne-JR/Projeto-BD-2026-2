@@ -58,6 +58,11 @@ public class RedeLocalView extends CadastroView<RedeLocal> {
     }
 
     @Override
+    protected List<RedeLocal> pesquisar(String termo) {
+        return dao.pesquisar(termo);
+    }
+
+    @Override
     protected void preencherFormulario(RedeLocal r) {
         campoSsid.setText(r.nomeSsid());
         campoFaixa.setText(r.faixaIp());

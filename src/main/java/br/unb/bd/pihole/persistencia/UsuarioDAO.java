@@ -86,6 +86,27 @@ public class UsuarioDAO implements DAO<Usuario, Integer> {
         }
     }
 
+    /** Pesquisa pelo termo em: nome, e-mail e perfil. */
+    @Override
+    public List<Usuario> pesquisar(String termo) {
+        String sql = SELECT_LISTA
+                + "WHERE concat_ws(' ', u.nome, u.email, p.nomeperfil) ILIKE ? "
+                + "ORDER BY u.nome";
+        try (Connection c = ConexaoBD.getConexao();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, DAO.padraoContem(termo));
+            try (ResultSet rs = ps.executeQuery()) {
+                List<Usuario> lista = new ArrayList<>();
+                while (rs.next()) {
+                    lista.add(mapear(rs));
+                }
+                return lista;
+            }
+        } catch (SQLException e) {
+            throw PersistenciaException.de(e);
+        }
+    }
+
     /** Atualiza perfil, nome, email e senha. A foto tem método próprio. */
     @Override
     public void atualizar(Usuario u) {

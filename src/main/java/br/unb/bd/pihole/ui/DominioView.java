@@ -42,6 +42,11 @@ public class DominioView extends CadastroView<Dominio> {
     }
 
     @Override
+    protected List<Dominio> pesquisar(String termo) {
+        return dao.pesquisar(termo);
+    }
+
+    @Override
     protected void preencherFormulario(Dominio d) {
         campoNome.setText(d.nome());
         selecionar(comboCategoria, c -> Objects.equals(c.id(), d.idCategoria()));

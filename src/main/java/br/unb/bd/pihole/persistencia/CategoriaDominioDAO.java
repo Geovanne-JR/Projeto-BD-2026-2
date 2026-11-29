@@ -64,6 +64,27 @@ public class CategoriaDominioDAO implements DAO<CategoriaDominio, Integer> {
         }
     }
 
+    /** Pesquisa pelo termo em: nome e nível de risco. */
+    @Override
+    public List<CategoriaDominio> pesquisar(String termo) {
+        String sql = SELECT
+                + "WHERE concat_ws(' ', nome_categoria, nivel_risco::text) ILIKE ? "
+                + "ORDER BY nome_categoria";
+        try (Connection c = ConexaoBD.getConexao();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, DAO.padraoContem(termo));
+            try (ResultSet rs = ps.executeQuery()) {
+                List<CategoriaDominio> lista = new ArrayList<>();
+                while (rs.next()) {
+                    lista.add(mapear(rs));
+                }
+                return lista;
+            }
+        } catch (SQLException e) {
+            throw PersistenciaException.de(e);
+        }
+    }
+
     @Override
     public void atualizar(CategoriaDominio cat) {
         String sql = "UPDATE cat_dominio SET nome_categoria = ?, nivel_risco = ?::nivel_risco_enum "

@@ -82,6 +82,11 @@ public class DispositivoView extends CadastroView<Dispositivo> {
     }
 
     @Override
+    protected List<Dispositivo> pesquisar(String termo) {
+        return dao.pesquisar(termo);
+    }
+
+    @Override
     protected void preencherFormulario(Dispositivo d) {
         campoMac.setText(d.mac());
         campoMac.setDisable(true);

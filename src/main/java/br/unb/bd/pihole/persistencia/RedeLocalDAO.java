@@ -76,6 +76,27 @@ public class RedeLocalDAO implements DAO<RedeLocal, Integer> {
         }
     }
 
+    /** Pesquisa pelo termo em: SSID, faixa de IP, gateway e responsável. */
+    @Override
+    public List<RedeLocal> pesquisar(String termo) {
+        String sql = SELECT
+                + "WHERE concat_ws(' ', r.nome_ssid, r.faixa_ip::text, host(r.gateway), u.nome) ILIKE ? "
+                + "ORDER BY r.nome_ssid";
+        try (Connection c = ConexaoBD.getConexao();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, DAO.padraoContem(termo));
+            try (ResultSet rs = ps.executeQuery()) {
+                List<RedeLocal> lista = new ArrayList<>();
+                while (rs.next()) {
+                    lista.add(mapear(rs));
+                }
+                return lista;
+            }
+        } catch (SQLException e) {
+            throw PersistenciaException.de(e);
+        }
+    }
+
     @Override
     public void atualizar(RedeLocal r) {
         String sql = "UPDATE rede_local SET idusuarios = ?, nome_ssid = ?, "

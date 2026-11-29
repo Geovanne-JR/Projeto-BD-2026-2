@@ -56,6 +56,11 @@ public class RegraView extends CadastroView<RegraPersonalizada> {
     }
 
     @Override
+    protected List<RegraPersonalizada> pesquisar(String termo) {
+        return dao.pesquisar(termo);
+    }
+
+    @Override
     protected void preencherFormulario(RegraPersonalizada r) {
         selecionar(comboDispositivo, d -> d.mac().equals(r.mac()));
         selecionar(comboDominio, d -> d.id() == r.idDominio());

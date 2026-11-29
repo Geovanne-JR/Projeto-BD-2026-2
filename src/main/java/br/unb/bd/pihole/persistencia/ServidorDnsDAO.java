@@ -63,6 +63,27 @@ public class ServidorDnsDAO implements DAO<ServidorDns, Integer> {
         }
     }
 
+    /** Pesquisa pelo termo em: nome e IPs. */
+    @Override
+    public List<ServidorDns> pesquisar(String termo) {
+        String sql = SELECT
+                + "WHERE concat_ws(' ', nome_servidor, host(ip_primario), host(ip_secundario)) ILIKE ? "
+                + "ORDER BY nome_servidor";
+        try (Connection c = ConexaoBD.getConexao();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, DAO.padraoContem(termo));
+            try (ResultSet rs = ps.executeQuery()) {
+                List<ServidorDns> lista = new ArrayList<>();
+                while (rs.next()) {
+                    lista.add(mapear(rs));
+                }
+                return lista;
+            }
+        } catch (SQLException e) {
+            throw PersistenciaException.de(e);
+        }
+    }
+
     @Override
     public void atualizar(ServidorDns s) {
         String sql = "UPDATE servidor_dns SET nome_servidor = ?, ip_primario = ?::inet, "
