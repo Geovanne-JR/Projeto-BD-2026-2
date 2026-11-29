@@ -39,6 +39,11 @@ public class ServidorDnsView extends CadastroView<ServidorDns> {
     }
 
     @Override
+    protected List<ServidorDns> pesquisar(String termo) {
+        return dao.pesquisar(termo);
+    }
+
+    @Override
     protected void preencherFormulario(ServidorDns s) {
         campoNome.setText(s.nome());
         campoIpPrimario.setText(s.ipPrimario());

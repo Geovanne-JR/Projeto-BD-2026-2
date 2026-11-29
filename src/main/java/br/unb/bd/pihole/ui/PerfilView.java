@@ -29,6 +29,11 @@ public class PerfilView extends CadastroView<Perfil> {
     }
 
     @Override
+    protected List<Perfil> pesquisar(String termo) {
+        return dao.pesquisar(termo);
+    }
+
+    @Override
     protected void preencherFormulario(Perfil p) {
         campoNome.setText(p.nome());
         campoDescricao.setText(p.descricao());

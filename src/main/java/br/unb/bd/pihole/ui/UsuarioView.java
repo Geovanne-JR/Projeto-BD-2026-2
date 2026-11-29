@@ -78,6 +78,11 @@ public class UsuarioView extends CadastroView<Usuario> {
     }
 
     @Override
+    protected List<Usuario> pesquisar(String termo) {
+        return usuarioDAO.pesquisar(termo);
+    }
+
+    @Override
     protected void preencherFormulario(Usuario linha) {
         // A listagem não traz a foto; busca o registro completo.
         Usuario u = usuarioDAO.buscarPorId(linha.getIdUsuario()).orElse(linha);

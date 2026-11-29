@@ -51,6 +51,11 @@ public class ListaBloqueioView extends CadastroView<ListaBloqueio> {
     }
 
     @Override
+    protected List<ListaBloqueio> pesquisar(String termo) {
+        return dao.pesquisar(termo);
+    }
+
+    @Override
     protected void preencherFormulario(ListaBloqueio l) {
         campoNome.setText(l.nome());
         campoUrl.setText(Formato.texto(l.urlOrigem()));
