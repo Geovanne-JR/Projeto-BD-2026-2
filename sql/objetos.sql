@@ -85,3 +85,74 @@ END;
 $$;
 
 
+-- ---------------------------------------------------------------------
+-- TRIGGER 1: gera um alerta de segurança quando uma requisição a um
+-- domínio de risco ALTO ou CRÍTICO é bloqueada.
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION fn_gerar_alerta()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_risco        nivel_risco_enum;
+    v_categoria    VARCHAR(50);
+    v_dominio      VARCHAR(253);
+    v_dispositivo  VARCHAR(100);
+BEGIN
+    IF NEW.status <> 'bloqueada' THEN
+        RETURN NEW;
+    END IF;
+
+    SELECT c.nivel_risco, c.nome_categoria, dm.nome_dominio
+      INTO v_risco, v_categoria, v_dominio
+    FROM dominio dm
+    LEFT JOIN cat_dominio c ON c.id_categoria = dm.idcat_dominio
+    WHERE dm.id_dominio = NEW.iddominio;
+
+    IF v_risco IN ('alto', 'critico') THEN
+        SELECT nome_dispositivo INTO v_dispositivo
+        FROM dispositivo
+        WHERE mac_address = NEW.iddispositivo;
+
+        INSERT INTO alertas_seguranca (idrequisicoes, mensagem, gravidade, data_geracao)
+        VALUES (NEW.id_requisicao,
+                format('O dispositivo "%s" tentou acessar %s (%s). A requisição foi bloqueada.',
+                       v_dispositivo, v_dominio, v_categoria),
+                CASE v_risco WHEN 'critico' THEN 'critica' ELSE 'alta' END::gravidade_enum,
+                NEW.data_hora);
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_alerta_requisicao ON requisicoes;
+CREATE TRIGGER trg_alerta_requisicao
+    AFTER INSERT ON requisicoes
+    FOR EACH ROW
+    EXECUTE FUNCTION fn_gerar_alerta();
+
+
+-- ---------------------------------------------------------------------
+-- TRIGGER 2: mantém lista_bloqueio.data_atualizacao em dia sempre que
+-- um domínio entra ou sai da lista (tabela associativa contem).
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION fn_atualizar_data_lista()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        UPDATE lista_bloqueio SET data_atualizacao = CURRENT_TIMESTAMP WHERE id_lista = OLD.id_lista;
+        RETURN OLD;
+    END IF;
+    UPDATE lista_bloqueio SET data_atualizacao = CURRENT_TIMESTAMP WHERE id_lista = NEW.id_lista;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_contem_atualiza_lista ON contem;
+CREATE TRIGGER trg_contem_atualiza_lista
+    AFTER INSERT OR DELETE ON contem
+    FOR EACH ROW
+    EXECUTE FUNCTION fn_atualizar_data_lista();
