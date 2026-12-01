@@ -309,14 +309,14 @@ Os domínios maliciosos usam o sufixo reservado `.test`, portanto são fictício
 
 ## 9. Indicação do Uso de IA
 
-Conforme as regras da disciplina, informamos onde e com qual objetivo usamos ferramentas de IA nesta etapa. A IA foi usada como apoio, e todo o material foi revisado, testado e validado pelos integrantes.
+Conforme as regras da disciplina, informamos onde e com qual objetivo usamos ferramentas de Inteligência Artificial nesta etapa. **A escolha do tema, a definição das entidades e as decisões de modelagem foram do grupo.** A IA foi usada como apoio, e todo o material gerado foi revisado, ajustado e validado pelos integrantes.
 
 | Ferramenta | Onde foi utilizada | Objetivo |
 |---|---|---|
-| **Claude Code** (Anthropic) | Arquitetura da aplicação | Propor a divisão em camadas (`ui`, `persistencia`, `modelo`) e compará-la com a arquitetura usada pelo grupo na disciplina de TP1. |
-| **Claude Code** (Anthropic) | Código Java (`src/main/java`) | Gerar as classes de modelo, os DAOs com JDBC, a tradução de erros SQLState e as telas JavaFX. |
-| **Claude Code** (Anthropic) | `sql/objetos.sql` | Gerar a view, a procedure e os triggers a partir das regras de negócio definidas pelo grupo. |
-| **Claude Code** (Anthropic) | `sql/dados.sql` | Gerar a carga de dados de exemplo, coerente com as listas, regras e cenários de alerta. |
-| **Claude Code** (Anthropic) | Esta documentação | Redigir o rascunho deste documento e os diagramas Mermaid. |
+| **Claude** (Anthropic) | Revisão das cardinalidades do MER | Revisar o rascunho inicial do DER, em que quase todos os relacionamentos estavam como (0,n), e sugerir cardinalidades `(mín, máx)` coerentes com as regras de negócio (1:N, 1:1 e N:N). |
+| **Claude** (Anthropic) | Estruturação do repositório | Sugerir e criar a organização de pastas (`docs/`, `sql/`, `src/main/java/`) e o `README.md`. |
+| **Claude** (Anthropic) | Script DDL (`sql/schema.sql`) | Gerar o **rascunho** do script de criação das tabelas em PostgreSQL, com restrições `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `NOT NULL` e `CHECK`, além do gerador automático de chaves (`IDENTITY`). |
+| **Claude** (Anthropic) | Diagramas Mermaid | Gerar os diagramas de referência (Seções 2.3 e 3.4), usados como base para desenhar os diagramas oficiais no brModelo. |
+| **Gemini** (Google) | Revisão textual | Revisar ortografia, clareza e coesão dos textos deste documento (Introdução e descrições das entidades). |
 
-**Responsabilidade do grupo:** O grupo definiu o escopo, o modelo conceitual/lógico (MER e Modelo Relacional) e todas as regras de negócio do bloqueio DNS; executou e validou os scripts SQL (`criar_banco.sql`, `schema.sql`, `objetos.sql` e `dados.sql`) no PostgreSQL; revisou as camadas Java (`modelo`, `persistencia`, `ui` e `util`), implementou a funcionalidade de pesquisa textual (`DAO.pesquisar` com `ILIKE` e barra de busca na `CadastroView`), ajustou comentários de código e testou manualmente e via suíte automatizada todas as 11 abas da interface JavaFX, assumindo integralmente a autoria e o funcionamento da entrega.
+**Responsabilidade do grupo:** conferir as cardinalidades com as regras do domínio, executar e testar o script no PostgreSQL, desenhar os diagramas na ferramenta de modelagem (brModelo) e redigir a versão final deste documento.
